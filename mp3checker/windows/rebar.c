@@ -72,7 +72,7 @@ HWND Rebar_ComboControl(HWND hWndOwner) {
 
 	hWndCombo = CreateWindow("COMBOBOX",      // predefined class 
                                     NULL,        // no window title 
-                                    WS_BORDER | WS_CHILD | WS_VISIBLE | CBS_DROPDOWN ,
+                                    WS_BORDER | WS_CHILD | WS_VISIBLE | WS_TABSTOP | CBS_DROPDOWN ,
                                     0, 0, 100, 200,  // set size in WM_SIZE message 
                                     hWndOwner,        // parent window 
                                     (HMENU)ID_COMBO,   // combo control ID 
@@ -152,7 +152,7 @@ HWND Rebar_Create(HWND hWndOwner)
    icex.dwICC =ICC_COOL_CLASSES | ICC_BAR_CLASSES;
    InitCommonControlsEx(&icex);
 
-   hWndRebar=CreateWindowEx(WS_EX_TOOLWINDOW,
+   hWndRebar=CreateWindowEx(WS_EX_TOOLWINDOW|WS_EX_CONTROLPARENT,
                            REBARCLASSNAME,
                            NULL,
                            WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS|
@@ -199,8 +199,18 @@ char * Rebar_GetText() {
 	return buf;
 }
 
-void Rebar_Clear() {
-	SetWindowText(hWndCombo, "");
+/* gives the keyboard focus to the location box and selects its contents,
+ * so that the user can immediately type a new path */
+void Rebar_FocusLocation() {
+	SetFocus(hWndCombo);
+	SetFocus(GetWindow(hWndCombo, GW_CHILD));
+	SendMessage(hWndCombo, CB_SETEDITSEL, 0, MAKELPARAM(0, -1));
+}
+
+/* returns whether the location box (or its edit control) has the focus */
+BOOL Rebar_HasFocus() {
+	HWND hWndFocus=GetFocus();
+	return (hWndFocus==hWndCombo) || IsChild(hWndCombo, hWndFocus);
 }
 
 void Rebar_Destroy() {

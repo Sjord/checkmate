@@ -63,6 +63,8 @@
 #define ID_ACCEL_SELECTALL              40033
 #define ID_POPUP_OPEN                   40034
 #define ID_FILE_DEFOPEN                 40040
+#define ID_ACCEL_LOCATION               40041
+#define ID_VIEW_FILELIST                40042
 
 // Next default values for new objects
 // 
@@ -70,7 +72,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NO_MFC                     1
 #define _APS_NEXT_RESOURCE_VALUE        122
-#define _APS_NEXT_COMMAND_VALUE         40041
+#define _APS_NEXT_COMMAND_VALUE         40043
 #define _APS_NEXT_CONTROL_VALUE         1007
 #define _APS_NEXT_SYMED_VALUE           101
 #endif

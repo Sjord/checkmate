@@ -24,7 +24,7 @@ LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
 // Dialog
 //
 
-IDD_ABOUT DIALOG 0, 0, 267, 170
+IDD_ABOUT DIALOG 0, 0, 267, 218
 STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP
 FONT 8, "MS Sans Serif"
 BEGIN
@@ -48,6 +48,14 @@ BEGIN
     LTEXT           "Open file in default application",IDC_STATIC,112,157,155,8,SS_CENTERIMAGE
     RTEXT           "F2",IDC_STATIC,44,121,63,8,SS_CENTERIMAGE
     LTEXT           "Rename file",IDC_STATIC,112,121,155,8,SS_CENTERIMAGE
+    RTEXT           "Tab",IDC_STATIC,44,169,63,8,SS_CENTERIMAGE
+    RTEXT           "Ctrl+L",IDC_STATIC,44,181,63,8,SS_CENTERIMAGE
+    RTEXT           "Ctrl+Shift+A",IDC_STATIC,44,193,63,8,SS_CENTERIMAGE
+    RTEXT           "F1",IDC_STATIC,44,205,63,8,SS_CENTERIMAGE
+    LTEXT           "Switch location / file list",IDC_STATIC,112,169,155,8,SS_CENTERIMAGE
+    LTEXT           "Jump to location",IDC_STATIC,112,181,155,8,SS_CENTERIMAGE
+    LTEXT           "Scan all MP3 files in folder",IDC_STATIC,112,193,155,8,SS_CENTERIMAGE
+    LTEXT           "About this program",IDC_STATIC,112,205,155,8,SS_CENTERIMAGE
 END
 
 
@@ -63,7 +71,7 @@ BEGIN
     BEGIN
         VERTGUIDE, 107
         VERTGUIDE, 112
-        BOTTOMMARGIN, 165
+        BOTTOMMARGIN, 213
     END
 END
 #endif    // APSTUDIO_INVOKED
@@ -102,7 +110,10 @@ IDI_FILEUNKNOWN         ICON                    "fileunknown.ico"
 
 IDR_ACCELERATOR ACCELERATORS
 BEGIN
+    "A",            ID_ACCEL_SCAN,          VIRTKEY, CONTROL, SHIFT, NOINVERT
     "A",            ID_ACCEL_SELECTALL,     VIRTKEY, CONTROL, NOINVERT
+    "L",            ID_ACCEL_LOCATION,      VIRTKEY, CONTROL, NOINVERT
+    VK_F1,          ID_HELP_ABOUT,          VIRTKEY, NOINVERT
     VK_F2,          ID_ACCEL_RENAME,        VIRTKEY, NOINVERT
     VK_F5,          ID_ACCEL_REFRESH,       VIRTKEY, NOINVERT
     VK_RETURN,      ID_ACCEL_PROPERTIES,    VIRTKEY, ALT, NOINVERT
@@ -178,6 +189,7 @@ BEGIN
         MENUITEM "&Open",                       ID_FILE_DEFOPEN, GRAYED
         MENUITEM SEPARATOR
         MENUITEM "&Scan\tEnter",                ID_FILE_SCAN, GRAYED
+        MENUITEM "Scan &all\tCtrl+Shift+A",     ID_ACCEL_SCAN
         MENUITEM "&Delete\tDel",                ID_FILE_DELETE, GRAYED
         MENUITEM "&Rename\tF2",                 ID_FILE_RENAME, GRAYED
         MENUITEM "&Properties\tAlt+Enter",      ID_FILE_PROPERTIES, GRAYED
@@ -187,10 +199,13 @@ BEGIN
     POPUP "&View"
     BEGIN
         MENUITEM "&Refresh\tF5",                ID_VIEW_REFRESH
+        MENUITEM SEPARATOR
+        MENUITEM "&Location\tCtrl+L",           ID_ACCEL_LOCATION
+        MENUITEM "&File list",                  ID_VIEW_FILELIST
     END
     POPUP "&Help"
     BEGIN
-        MENUITEM "&About",                      ID_HELP_ABOUT
+        MENUITEM "&About\tF1",                  ID_HELP_ABOUT
     END
 END
 
@@ -283,6 +298,7 @@ BEGIN
         MENUITEM "&Openen",                     ID_FILE_DEFOPEN, GRAYED, MENUBARBREAK
         MENUITEM SEPARATOR
         MENUITEM "&Controleren\tEnter",         ID_FILE_SCAN, GRAYED
+        MENUITEM "Alles &testen\tCtrl+Shift+A", ID_ACCEL_SCAN
         MENUITEM "&Verwijderen\tDel",           ID_FILE_DELETE, GRAYED
         MENUITEM "&Naam wijzigen\tF2",          ID_FILE_RENAME, GRAYED
         MENUITEM "&Eigenschappen\tAlt+Enter",   ID_FILE_PROPERTIES, GRAYED
@@ -292,10 +308,13 @@ BEGIN
     POPUP "Bee&ld"
     BEGIN
         MENUITEM "&Vernieuwen\tF5",             ID_VIEW_REFRESH
+        MENUITEM SEPARATOR
+        MENUITEM "&Locatie\tCtrl+L",            ID_ACCEL_LOCATION
+        MENUITEM "&Bestandslijst",              ID_VIEW_FILELIST
     END
     POPUP "&Help"
     BEGIN
-        MENUITEM "&Informatie",                 ID_HELP_ABOUT
+        MENUITEM "&Informatie\tF1",             ID_HELP_ABOUT
     END
 END
 
