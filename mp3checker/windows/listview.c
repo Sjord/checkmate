@@ -511,6 +511,22 @@ BOOL LV_ScanSelected() {
 	return TRUE;
 }
 
+/* scans every MP3 file in the current directory */
+BOOL LV_ScanAll() {
+	FileInfo * fi;
+	int i=0;
+	char * ext;
+
+	while (NULL!=(fi=Vector_Get(CurrentVector, i))) {
+		if (fi->filetype & FILE_NORMAL) {
+			ext=strrchr(fi->filename, '.');
+			if (ext!=NULL && 0==stricmp(ext, ".mp3")) LV_Scan(i, NULL);
+		}
+		i++;
+	}
+	return TRUE;
+}
+
 static void PumpMessageQueue() {
 	MSG  msg;
 	while (PeekMessage((LPMSG)&msg, NULL, 0, 0, PM_REMOVE)) {
@@ -709,7 +725,7 @@ HWND LV_Create(HWND hWndParent) {
 
 	GetClientRect (hWndParent, &rcl); 
 	hWndListView = CreateWindow (WC_LISTVIEW, "", 
-			WS_CHILD | LVS_REPORT | LVS_EDITLABELS, 
+			WS_CHILD | WS_TABSTOP | LVS_REPORT | LVS_EDITLABELS, 
 			0, 0, rcl.right - rcl.left, rcl.bottom -
 			rcl.top, 
 			hWndParent, NULL, hInst, NULL); 
@@ -793,9 +809,22 @@ BOOL LV_DirUp() {
 	return TRUE;
 }
 
-/* select index */
+/* selects index */
 void LV_Select(int index) {
 	ListView_SetItemState(hWndListView, index, LVIS_SELECTED, LVIS_SELECTED);
+}
+
+/* gives the keyboard focus to the file list, selecting the first item if
+ * nothing is selected yet */
+BOOL LV_Focus() {
+	if (ListView_GetSelectedCount(hWndListView)==0 &&
+			ListView_GetItemCount(hWndListView)>0) {
+		ListView_SetItemState(hWndListView, 0,
+				LVIS_SELECTED | LVIS_FOCUSED,
+				LVIS_SELECTED | LVIS_FOCUSED);
+	}
+	SetFocus(hWndListView);
+	return TRUE;
 }
 
 /* Select all mp3 files */

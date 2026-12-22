@@ -30,6 +30,11 @@
 #include <commctrl.h>
 #include "rebar.h"
 
+/* not defined in older SDKs, such as the one shipped with Visual C++ 6 */
+#ifndef INVALID_FILE_ATTRIBUTES
+#define INVALID_FILE_ATTRIBUTES ((DWORD)-1)
+#endif
+
 HWND hWndMain=NULL;	//Main window handle
 HINSTANCE hInst;
 HMENU headMenu;
@@ -57,7 +62,7 @@ WNDCLASSEX * InitWndClassEx(WNDCLASSEX * wcx) {
 
 HWND CreateMP3CheckerWindow() {
 	headMenu=LoadMenu(hInst, MAKEINTRESOURCE(IDR_HEADMENU));
-	return CreateWindowEx(0,
+	return CreateWindowEx(WS_EX_CONTROLPARENT,
 			MP3CHECKER_CLASSNAME,
 			MP3CHECKER_TITLE,
 			WS_OVERLAPPEDWINDOW,
@@ -89,11 +94,62 @@ BOOL Destroy() {
 	return TRUE;
 }
 
+/*
+ * Changes the current directory according to the given path. A directory is
+ * opened directly; for a file the directory containing it is opened. Quotes
+ * around the path (as added by Explorer) are removed.
+ */
+static void SetStartDirectory(const char * path) {
+	char buf[MAX_PATH_UTF8];
+	char * end;
+	DWORD attr;
+
+	if (path==NULL || path[0]=='\0') return;
+
+	strncpy(buf, path, sizeof(buf)-1);
+	buf[sizeof(buf)-1]='\0';
+
+	/* remove surrounding quotes */
+	if (buf[0]=='\"') memmove(buf, buf+1, strlen(buf));
+	end=buf+strlen(buf);
+	if (end>buf && end[-1]=='\"') end[-1]='\0';
+
+	attr=GetFileAttributes(buf);
+	if (attr!=INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY)) {
+		SetCurrentDirectory(buf);
+		return;
+	}
+
+	/* not a directory: open the directory containing the file */
+	end=strrchr(buf, '\\');
+	if (end==NULL) end=strrchr(buf, '/');
+	if (end!=NULL) {
+		*end='\0';
+		if (buf[0]!='\0') SetCurrentDirectory(buf);
+	}
+}
+
+/* gets called when a file or folder is dropped onto the window */
+static void OnDropFiles(HDROP hDrop) {
+	char path[MAX_PATH_UTF8];
+
+	if (DragQueryFile(hDrop, 0, path, sizeof(path))>0) {
+		SetStartDirectory(path);
+		LV_Refresh();
+	}
+	DragFinish(hDrop);
+}
+
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, INT nCmdShow) {
 	MSG msg;
 	WNDCLASSEX wcx;
 
 	hInst=hInstance;
+
+	/* A folder (or file) given on the command line is opened on startup.
+	 * This makes it possible to open a folder from Explorer by dragging it
+	 * onto the executable or by using a shortcut. */
+	SetStartDirectory(lpCmdLine);
 
 	InitWndClassEx(&wcx);
 	if (!RegisterClassEx(&wcx)) {
@@ -107,16 +163,23 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		return 0;
 	}
 
+	DragAcceptFiles(hWndMain, TRUE);	/* accept folders dropped onto the window */
+
 	LV_Create(hWndMain);				/* create listview */
 	Rebar_Create(hWndMain);				/* create rebar control */
 
 	ShowWindow(hWndMain, SW_SHOW);
+
+	LV_Focus();							/* start with the file list focused */
 	
 	hAccel=LoadAccelerators(hInstance, MAKEINTRESOURCE(IDR_ACCELERATOR));
 
 	while (GetMessage(&msg,NULL,0,0))
 	{
-        if (!TranslateAccelerator(hWndMain, hAccel, &msg)) {
+		/* IsDialogMessage takes care of Tab and Shift+Tab navigation
+		 * between the location box and the file list. */
+		if (!TranslateAccelerator(hWndMain, hAccel, &msg) &&
+				!IsDialogMessage(hWndMain, &msg)) {
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		}
@@ -169,7 +232,7 @@ LRESULT OnCombo(WPARAM wParam, LPARAM lParam) {
 					DirectoryChange();
 					break;
 				case VK_ESCAPE:
-					Rebar_Clear();
+					Rebar_UpdateText();
 					break;
 			}
 			return TRUE;
@@ -189,6 +252,8 @@ LRESULT OnCommand(WPARAM wParam,LPARAM lParam) {
 		case ID_POPUP_SCAN:
 			LV_ScanSelected();
 			break;
+		case ID_ACCEL_SCAN:
+			return LV_ScanAll();
 		case ID_FILE_DELETE:
 		case ID_POPUP_DELETE:
 			return LV_DeleteSelected();
@@ -208,6 +273,11 @@ LRESULT OnCommand(WPARAM wParam,LPARAM lParam) {
 			break;
 		case ID_ACCEL_SELECTALL:
 			return LV_SelectAll();
+		case ID_ACCEL_LOCATION:
+			Rebar_FocusLocation();
+			return TRUE;
+		case ID_VIEW_FILELIST:
+			return LV_Focus();
 		case ID_FILE_EXIT:
 			PostQuitMessage(0);
 			break;
@@ -221,6 +291,16 @@ LRESULT OnCommand(WPARAM wParam,LPARAM lParam) {
 		case ID_COMBO:
 			return OnCombo(wParam, lParam);
 			break;
+		/* Enter and Escape are turned into IDOK and IDCANCEL by
+		 * IsDialogMessage; map them to the location box and listview. */
+		case IDOK:
+			if (Rebar_HasFocus()) return DirectoryChange();
+			return LV_ActivateSelected();
+		case IDCANCEL:
+			if (Rebar_HasFocus()) {
+				Rebar_UpdateText();		/* undo edits, restore current directory */
+			}
+			return TRUE;
 	
 	}
 	return FALSE;
@@ -335,6 +415,9 @@ LRESULT CALLBACK MainWndProc(HWND hwnd,UINT msg,WPARAM wParam,LPARAM lParam) {
 			return OnCommand(wParam, lParam);
 		case WM_NOTIFY:
 			return OnNotify(wParam, lParam);
+		case WM_DROPFILES:
+			OnDropFiles((HDROP)wParam);
+			return 0;
 		case WM_INITMENU:
 			return OnInitMenu(wParam, lParam);
 		case WM_CONTEXTMENU:

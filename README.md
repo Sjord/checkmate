@@ -21,6 +21,15 @@ Checkmate MP3 Checker is a Windows interface to check MP3 files:
 You can download the Windows executable on the
 [releases](https://github.com/Sjord/checkmate/releases) page.
 
+To open a folder directly, drag it onto the Checkmate window or onto
+`mp3checker.exe`, or pass it as an argument:
+
+    mp3checker.exe "C:\Music"
+
+Inside Checkmate, Tab switches between the location box and the file list,
+Ctrl+L jumps to the location box, Ctrl+Shift+A scans all MP3 files in the
+current folder, and F1 opens Help > About. The complete list is shown there.
+
 ## Mpck
 
 Example:

@@ -32,4 +32,5 @@ char * Rebar_GetText(void);
 BOOL Rebar_Resize(int width, int height);
 void Rebar_Destroy(void);
 int Rebar_Select();
-void Rebar_Clear();
+void Rebar_FocusLocation(void);
+BOOL Rebar_HasFocus(void);

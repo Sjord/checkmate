@@ -44,11 +44,13 @@ RECT * LV_GetRect(RECT * rc);
 BOOL LV_GetPopupMenuPosition(POINT * ppt);
 BOOL LV_Scan(int item, int * filetype);
 BOOL LV_ScanSelected();
+BOOL LV_ScanAll(void);
 BOOL LV_DirUp();
 int LV_SelectAll();
 int LV_SortColumn(int column);
 BOOL LV_OnKey(NMLVKEYDOWN * key);
 BOOL LV_OpenSelected();
+BOOL LV_Focus(void);
 
 typedef struct {
 	int identifier;
