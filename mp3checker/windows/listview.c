@@ -595,6 +595,26 @@ BOOL LV_OpenSelected() {
 	return TRUE;
 }
 
+/* shows the Windows properties dialog for the selected file */
+BOOL LV_ShowProperties() {
+	int selected=LV_FindSelected(-1);
+	FileInfo * fi;
+	SHELLEXECUTEINFO sei;
+
+	if (selected==-1) return FALSE;
+	fi=Vector_Get(CurrentVector, selected);
+	if (fi==NULL) return FALSE;
+
+	ZeroMemory(&sei, sizeof(sei));
+	sei.cbSize=sizeof(sei);
+	sei.fMask=SEE_MASK_INVOKEIDLIST;
+	sei.hwnd=hWndListView;
+	sei.lpVerb="properties";
+	sei.lpFile=fi->filename;
+	sei.nShow=SW_SHOW;
+	return ShellExecuteEx(&sei);
+}
+
 /* edit name of selected file */
 BOOL LV_StartRename() {
 	int selected=LV_FindSelected(-1);

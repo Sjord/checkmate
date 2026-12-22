@@ -51,6 +51,7 @@ int LV_SortColumn(int column);
 BOOL LV_OnKey(NMLVKEYDOWN * key);
 BOOL LV_OpenSelected();
 BOOL LV_Focus(void);
+BOOL LV_ShowProperties(void);
 
 typedef struct {
 	int identifier;
