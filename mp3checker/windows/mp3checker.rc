@@ -218,7 +218,7 @@ BEGIN
         MENUITEM "&Scan",                       ID_POPUP_SCAN
         MENUITEM "&Delete",                     ID_POPUP_DELETE
         MENUITEM "&Rename",                     ID_POPUP_RENAME
-        MENUITEM "&Properties",                 ID_POPUP_PROPERTIES, INACTIVE
+        MENUITEM "&Properties",                 ID_POPUP_PROPERTIES
     END
 END
 

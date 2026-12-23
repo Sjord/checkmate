@@ -270,7 +270,7 @@ LRESULT OnCommand(WPARAM wParam,LPARAM lParam) {
 		case ID_FILE_PROPERTIES:
 		case ID_ACCEL_PROPERTIES:
 		case ID_POPUP_PROPERTIES:
-			break;
+			return LV_ShowProperties();
 		case ID_ACCEL_SELECTALL:
 			return LV_SelectAll();
 		case ID_ACCEL_LOCATION:
@@ -324,7 +324,7 @@ LRESULT OnInitMenu(WPARAM wParam,LPARAM lParam) {
 	MenuItemSetEnabled(headMenu, ID_FILE_SCAN,			(selcount>0));
 	MenuItemSetEnabled(headMenu, ID_FILE_DELETE,		(selcount>0));
 	MenuItemSetEnabled(headMenu, ID_FILE_RENAME,		(selcount==1));
-	MenuItemSetEnabled(headMenu, ID_FILE_PROPERTIES,	(selcount>0));
+	MenuItemSetEnabled(headMenu, ID_FILE_PROPERTIES,	(selcount==1));
 
 	return TRUE;
 }
@@ -354,7 +354,7 @@ BOOL PopupMenu(POINT ptLocation) {
 	MenuItemSetEnabled(popup, ID_POPUP_SCAN,		(selcount>0));
 	MenuItemSetEnabled(popup, ID_POPUP_DELETE,		(selcount>0));
 	MenuItemSetEnabled(popup, ID_POPUP_RENAME,		(selcount==1));
-	MenuItemSetEnabled(popup, ID_POPUP_PROPERTIES,	(selcount>0));
+	MenuItemSetEnabled(popup, ID_POPUP_PROPERTIES,	(selcount==1));
 
 	LV_GetRect(&rc);
 
